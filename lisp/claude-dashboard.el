@@ -73,7 +73,7 @@
 (define-key claude-dashboard-mode-map (kbd "RET") #'claude-dashboard-jump)
 
 ;;;###autoload
-(defvar claude-dashboard-side 'right "Frame side for the dashboard pane.")
+(defvar claude-dashboard-side 'left "Frame side for the dashboard pane.")
 (defvar claude-dashboard-width 45 "Dashboard pane width in columns.")
 
 (defun claude-dashboard ()
