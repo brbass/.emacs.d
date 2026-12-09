@@ -15,6 +15,13 @@
 (defvar claude--mode-line "")
 (put 'claude--mode-line 'risky-local-variable t)
 (defvar claude--timer nil)
+(defvar claude-dashboard-local-only t
+  "Non-nil: list only sessions running in this Emacs's vterms.  `a' in the dashboard toggles.")
+(defvar server-name)
+
+(defun claude--local-p (r)
+  "Non-nil if session R runs in a vterm of this Emacs."
+  (and (boundp 'server-name) (equal (alist-get 'emacs r) server-name)))
 
 (defun claude--age (since) (- (float-time) (or since 0)))
 
@@ -38,8 +45,9 @@
                                       (json-parse-buffer :object-type 'alist :null-object nil))))
                   (name (alist-get 'name r)))
         (claude--fix-state r)
-        (unless (and (member (alist-get 'state r) '("ended" "gone"))
-                     (> (claude--age (alist-get 'since r)) claude-forget-seconds))
+        (unless (or (and claude-dashboard-local-only (not (claude--local-p r)))
+                    (and (member (alist-get 'state r) '("ended" "gone"))
+                     (> (claude--age (alist-get 'since r)) claude-forget-seconds)))
           (let ((o (gethash name by)))
             (when (or (null o) (> (or (alist-get 'ts r) 0) (or (alist-get 'ts o) 0)))
               (puthash name r by))))))
@@ -65,12 +73,20 @@
           (claude--records)))
 
 (define-derived-mode claude-dashboard-mode tabulated-list-mode "Claude"
-  "Claude Code sessions.  RET shows the session, g refreshes."
+  "Claude Code sessions.  RET shows the session, g refreshes, a toggles this Emacs only / all."
   (setq tabulated-list-format [("State" 10 nil) ("Name" 18 nil) ("For" 5 nil) ("Bg" 3 nil) ("Last" 0 nil)]
         tabulated-list-padding 1
         tabulated-list-entries #'claude-dashboard--entries)
   (tabulated-list-init-header))
 (define-key claude-dashboard-mode-map (kbd "RET") #'claude-dashboard-jump)
+(define-key claude-dashboard-mode-map (kbd "a") #'claude-dashboard-toggle-all)
+
+(defun claude-dashboard-toggle-all ()
+  "Switch between this Emacs's sessions and all sessions."
+  (interactive)
+  (setq claude-dashboard-local-only (not claude-dashboard-local-only))
+  (claude-dashboard-poke)
+  (message "Claude dashboard: %s" (if claude-dashboard-local-only "this Emacs only" "all sessions")))
 
 ;;;###autoload
 (defvar claude-dashboard-side 'left "Frame side for the dashboard pane.")
