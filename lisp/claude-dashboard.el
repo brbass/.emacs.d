@@ -66,7 +66,7 @@
 
 (define-derived-mode claude-dashboard-mode tabulated-list-mode "Claude"
   "Claude Code sessions.  RET shows the session, g refreshes."
-  (setq tabulated-list-format [("State" 10 nil) ("Name" 22 nil) ("For" 5 nil) ("Bg" 3 nil) ("Last" 0 nil)]
+  (setq tabulated-list-format [("State" 10 nil) ("Name" 18 nil) ("For" 5 nil) ("Bg" 3 nil) ("Last" 0 nil)]
         tabulated-list-padding 1
         tabulated-list-entries #'claude-dashboard--entries)
   (tabulated-list-init-header))
@@ -74,7 +74,7 @@
 
 ;;;###autoload
 (defvar claude-dashboard-side 'right "Frame side for the dashboard pane.")
-(defvar claude-dashboard-width 60 "Dashboard pane width in columns.")
+(defvar claude-dashboard-width 45 "Dashboard pane width in columns.")
 
 (defun claude-dashboard ()
   "Toggle a side pane listing Claude Code sessions, the ones waiting on you first.
