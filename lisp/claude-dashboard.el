@@ -90,7 +90,7 @@
 
 ;;;###autoload
 (defvar claude-dashboard-side 'left "Frame side for the dashboard pane.")
-(defvar claude-dashboard-width 40 "Dashboard pane width in columns.")
+(defvar claude-dashboard-width 41 "Dashboard pane width in columns.")
 
 (defun claude-dashboard ()
   "Toggle a side pane listing Claude Code sessions, the ones waiting on you first.
