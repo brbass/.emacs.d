@@ -3,4 +3,5 @@
 !.gitignore
 !early-init.el
 !init.el
-!readme.md
+!readme.md!lisp/
+!lisp/*.el
