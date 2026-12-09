@@ -301,6 +301,14 @@ With a prefix arg (EDIT), view/edit dir and path before running."
     (vterm-send-string "\e"))
   (define-key vterm-mode-map (kbd "M-e") #'my/vterm-send-escape))
 
+;; Claude Code sessions: dashboard, mode-line count, start/resume
+(use-package claude-dashboard
+  :ensure nil
+  :load-path "lisp"
+  :commands (claude-dashboard claude-new claude-resume claude-dashboard-poke claude-mode-line-mode)
+  :bind (("C-c c d" . claude-dashboard) ("C-c c n" . claude-new) ("C-c c r" . claude-resume))
+  :hook (emacs-startup . claude-mode-line-mode))
+
 ;; For automatically loading direnv
 (use-package direnv
   :config
