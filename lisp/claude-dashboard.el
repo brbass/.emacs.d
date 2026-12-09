@@ -73,12 +73,29 @@
 (define-key claude-dashboard-mode-map (kbd "RET") #'claude-dashboard-jump)
 
 ;;;###autoload
+(defvar claude-dashboard-side 'right "Frame side for the dashboard pane.")
+(defvar claude-dashboard-width 60 "Dashboard pane width in columns.")
+
 (defun claude-dashboard ()
-  "List Claude Code sessions, the ones waiting on you first."
+  "Toggle a side pane listing Claude Code sessions, the ones waiting on you first.
+The pane stays put: RET shows a session in the main window, and
+\[delete-other-windows] leaves it alone."
   (interactive)
-  (pop-to-buffer (get-buffer-create "*claude*"))
-  (claude-dashboard-mode)
-  (tabulated-list-print))
+  (let* ((b (get-buffer-create "*claude*"))
+         (w (get-buffer-window b)))
+    (if (and w (called-interactively-p 'any) (not (eq w (selected-window))))
+        (delete-window w)
+      (with-current-buffer b
+        (unless (derived-mode-p 'claude-dashboard-mode) (claude-dashboard-mode))
+        (tabulated-list-print t))
+      (setq w (display-buffer-in-side-window
+               b `((side . ,claude-dashboard-side) (slot . 0)
+                   (window-width . ,claude-dashboard-width)
+                   (preserve-size . (t . nil))
+                   (window-parameters (no-delete-other-windows . t)
+                                      (no-other-window . nil)))))
+      (set-window-dedicated-p w t)
+      (select-window w))))
 
 (defun claude-dashboard-jump ()
   "Show the session at point: here if this Emacs has its buffer, else in its own Emacs via tmux."
@@ -86,7 +103,9 @@
   (let* ((r (or (tabulated-list-get-id) (user-error "No session on this line")))
          (buf (concat "claude-" (alist-get 'name r)))
          (sock (alist-get 'emacs r)) (pane (alist-get 'tmux r)))
-    (cond ((get-buffer buf) (switch-to-buffer buf))
+    (cond ((get-buffer buf)
+           (when (window-parameter nil 'window-side) (select-window (window-main-window)))
+           (switch-to-buffer buf))
           ((not (and sock pane)) (message "%s has no buffer here (cwd %s)" buf (alist-get 'cwd r)))
           ((not (file-exists-p (format "/run/user/%d/emacs/%s" (user-uid) sock)))
            (message "%s: its Emacs (%s) is gone; M-x claude-resume reopens it" buf sock))
