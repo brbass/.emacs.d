@@ -104,7 +104,7 @@ The pane stays put: RET shows a session in the main window, and
          (buf (concat "claude-" (alist-get 'name r)))
          (sock (alist-get 'emacs r)) (pane (alist-get 'tmux r)))
     (cond ((get-buffer buf)
-           (when (window-parameter nil 'window-side) (select-window (window-main-window)))
+           (when (window-parameter nil 'window-side) (select-window (get-mru-window nil nil t)))
            (switch-to-buffer buf))
           ((not (and sock pane)) (message "%s has no buffer here (cwd %s)" buf (alist-get 'cwd r)))
           ((not (file-exists-p (format "/run/user/%d/emacs/%s" (user-uid) sock)))
